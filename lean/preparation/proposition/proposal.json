@@ -1,0 +1,136 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $k,n$ be nonnegative integers. Consider two full-rank Clifford encoder ZX diagrams, each with $k$ of labelled input vertices and $n$ of labelled output vertices, with no local gates on the free output edges at the endpoints.",
+      "id": "domain",
+      "lean_fragment": "abbrev KhesinLi63.Graph (k n : ℕ) := SimpleGraph (Fin k ⊕ Fin n)\nabbrev KhesinLi63.Bits (n : ℕ) := Fin n → Bool",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Definition 6.1 allows local complementation and local operations on free output edges. Definition 6.2 also allows output permutations and arbitrary unitaries on the inputs. In matrix semantics, the Clifford encoder of a graph $G$ has entries proportional to $M_G(y,x)=(-1)^{\\sum_{\\{a,b\\}\\in E(G)}z_a z_b}$, with $z=(x,y)$ the string of input and output bits. Full rank means that $M_G$ is injective. Local complementation acts by boundary local Cliffords on the graph state obtained by bending the input wires into outputs. Thus the code equivalence condition can be expressed by asking whether the ranges of the encoder matrices agree after an output permutation and a tensor product of local Cliffords on the outputs. The range accounts for arbitrary input unitaries because the full-rank encoder matrices can be normalized to isometries.",
+      "id": "rank-and-matrix",
+      "lean_fragment": "noncomputable def KhesinLi63.encoder {k n : ℕ} (G : KhesinLi63.Graph k n) :\n    Matrix (KhesinLi63.Bits n) (KhesinLi63.Bits k) ℂ := by\n  classical\n  exact Matrix.of fun y x =>\n    let bit : Fin k ⊕ Fin n → Bool := Sum.elim x y\n    let index : Fin k ⊕ Fin n → ℕ := Sum.elim Fin.val (fun j => k + j.val)\n    ∏ a, ∏ b, if index a < index b ∧ G.Adj a b ∧ (bit a && bit b) = true then -1 else 1\n\ndef KhesinLi63.FullRank {k n : ℕ} (G : KhesinLi63.Graph k n) : Prop :=\n  Function.Injective (Matrix.toLin' (KhesinLi63.encoder G))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Definition 6.1 allows local complementation and local operations on free output edges. Definition 6.2 also allows output permutations and arbitrary unitaries on the inputs. In matrix semantics, the Clifford encoder of a graph $G$ has entries proportional to $M_G(y,x)=(-1)^{\\sum_{\\{a,b\\}\\in E(G)}z_a z_b}$, with $z=(x,y)$ the string of input and output bits. Full rank means that $M_G$ is injective. Local complementation acts by boundary local Cliffords on the graph state obtained by bending the input wires into outputs. Thus the code equivalence condition can be expressed by asking whether the ranges of the encoder matrices agree after an output permutation and a tensor product of local Cliffords on the outputs. The range accounts for arbitrary input unitaries because the full-rank encoder matrices can be normalized to isometries.",
+      "id": "code-equivalence",
+      "lean_fragment": "def KhesinLi63.CodeEquivalent {k n : ℕ} (G H : KhesinLi63.Graph k n) : Prop :=\n  ∃ σ : Equiv.Perm (Fin n), ∃ U : Fin n → Matrix Bool Bool ℂ,\n    (∀ o, KhesinLi63.IsLocalClifford (U o)) ∧\n    LinearMap.range (Matrix.toLin'\n      (KhesinLi63.tensorOutputs U *\n        (KhesinLi63.encoder G).submatrix (fun y => y ∘ σ) id)) =\n      LinearMap.range (Matrix.toLin' (KhesinLi63.encoder H))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "1. Locally complement at any vertex, toggling the edges between distinct neighbors of that vertex.",
+      "id": "local-complementation",
+      "lean_fragment": "  | complement (D : KhesinLi63.Diagram k n) (v : Fin k ⊕ Fin n) :\n      KhesinLi63.Step D\n        {D with graph := SimpleGraph.fromRel (fun x y =>\n          Xor (D.graph.Adj x y) (D.graph.Adj v x ∧ D.graph.Adj v y))}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "2. Permute the output vertices.",
+      "id": "output-permutation",
+      "lean_fragment": "  | permuteOutputs (D : KhesinLi63.Diagram k n) (σ : Equiv.Perm (Fin n)) :\n      KhesinLi63.Step D\n        { graph := D.graph.map (Equiv.sumCongr (Equiv.refl (Fin k)) σ).toEmbedding\n          outputGate := fun o => D.outputGate (σ.symm o)\n          outputGateClifford := fun o => D.outputGateClifford (σ.symm o) }",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "3. Permute the input vertices.",
+      "id": "input-permutation",
+      "lean_fragment": "  | permuteInputs (D : KhesinLi63.Diagram k n) (τ : Equiv.Perm (Fin k)) :\n      KhesinLi63.Step D\n        {D with graph := D.graph.map (Equiv.sumCongr τ (Equiv.refl (Fin n))).toEmbedding}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "4. Add one input row to a distinct input row of the input–output adjacency matrix over $\\mathbb F_2$.",
+      "id": "binary-row-addition",
+      "lean_fragment": "def KhesinLi63.addInputRow {k n : ℕ} (G : KhesinLi63.Graph k n)\n    (i j : Fin k) : KhesinLi63.Graph k n :=\n  SimpleGraph.fromRel fun x y =>\n    match x, y with\n    | Sum.inl a, Sum.inr o =>\n        if a = i then Xor (G.Adj (Sum.inl i) (Sum.inr o)) (G.Adj (Sum.inl j) (Sum.inr o))\n        else G.Adj x y\n    | Sum.inr o, Sum.inl a =>\n        if a = i then Xor (G.Adj (Sum.inl i) (Sum.inr o)) (G.Adj (Sum.inl j) (Sum.inr o))\n        else G.Adj x y\n    | _, _ => G.Adj x y",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "5. Remove an edge between two input vertices, or insert it by the reverse operation.",
+      "id": "input-edge-removal",
+      "lean_fragment": "  | removeInputEdge (D : KhesinLi63.Diagram k n) (i j : Fin k)\n      (h : D.graph.Adj (Sum.inl i) (Sum.inl j)) :\n      KhesinLi63.Step D {D with graph := D.graph.deleteEdges {s(Sum.inl i, Sum.inl j)}}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "6. Apply single-qubit Clifford gates to the free output edges.",
+      "id": "local-output-gates",
+      "lean_fragment": "  | localOutputs (D E : KhesinLi63.Diagram k n) (h : D.graph = E.graph) :\n      KhesinLi63.Step D E",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Use the graph-like representation with one zero-phase $Z$ spider per boundary wire and Hadamards on the internal edges. Intermediate diagrams can carry local Clifford gates on their free output edges. The sequence may be empty and the moves are reversible, as specified on p. 18.",
+      "id": "finite-reachability",
+      "lean_fragment": "def KhesinLi63.Reachable {k n : ℕ} (G H : KhesinLi63.Graph k n) : Prop :=\n  Relation.EqvGen (fun D E : KhesinLi63.Diagram k n =>\n    KhesinLi63.FullRank D.graph ∧ KhesinLi63.FullRank E.graph ∧ KhesinLi63.Step D E)\n    (KhesinLi63.bare G) (KhesinLi63.bare H)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Suppose the two codes are equivalent in the sense of Definition 6.2. Is there a finite sequence of the following operations taking one diagram to the other?",
+      "id": "completeness",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ k n : ℕ, ∀ G H : KhesinLi63.Graph k n,\n    KhesinLi63.FullRank G → KhesinLi63.FullRank H →\n      KhesinLi63.CodeEquivalent G H → KhesinLi63.Reachable G H",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-30927600602101ac5006ccb901f122b65bbd21eb",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target states completeness for arbitrary full-rank graph-like encoders with the same boundary sizes and bare endpoints.",
+      "credit": "Andrey Boris Khesin and Alexander M. Li posed Conjecture 6.3 in arXiv:2406.12083v1, Section 6. They explain soundness on page 18.",
+      "motivation": "Completeness would justify enumerating every code-equivalence class by the six specified ZX moves.",
+      "statement": "Let $k,n$ be nonnegative integers. Consider two full-rank Clifford encoder ZX diagrams, each with $k$ of labelled input vertices and $n$ of labelled output vertices, with no local gates on the free output edges at the endpoints.\n\nSuppose the two codes are equivalent in the sense of Definition 6.2. Is there a finite sequence of the following operations taking one diagram to the other?\n\n1. Locally complement at any vertex, toggling the edges between distinct neighbors of that vertex.\n2. Permute the output vertices.\n3. Permute the input vertices.\n4. Add one input row to a distinct input row of the input–output adjacency matrix over $\\mathbb F_2$.\n5. Remove an edge between two input vertices, or insert it by the reverse operation.\n6. Apply single-qubit Clifford gates to the free output edges.",
+      "title": "Khesin–Li Conjecture 6.3 on completeness of the six ZX operations for Clifford codes"
+    },
+    "zh": {
+      "contribution": "Lean 对任意固定输入与输出大小的满秩图式裸端点陈述完备性蕴含。",
+      "credit": "Andrey Boris Khesin 与 Alexander M. Li 在 arXiv:2406.12083v1 第 6 节提出猜想 6.3，并在第 18 页说明可靠性。",
+      "motivation": "完备性将保证以六种 ZX 操作枚举的类覆盖定义 6.2 的全部码等价对。",
+      "statement": "设 $k,n$ 为非负整数。考虑两个满秩 Clifford 编码器的 ZX 图，二者均有 $k$ 个带标号的输入顶点和 $n$ 个带标号的输出顶点，且两个端点的自由输出边均没有局部门。\n\n若这两个码按定义 6.2 等价，是否可以仅用下列操作，经过有限步将其中一个图变为另一个图？\n\n1. 在任一顶点做局部补，即翻转该顶点的不同邻居之间的边。\n2. 置换输出顶点。\n3. 置换输入顶点。\n4. 在 $\\mathbb F_2$ 上，把输入–输出邻接矩阵的一行加到另一不同行。\n5. 删除两个输入顶点之间的一条边，或逆向插入该边。\n6. 在自由输出边施加单量子比特 Clifford 门。",
+      "title": "Khesin–Li 关于 Clifford 码六种 ZX 操作完备性的猜想 6.3"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-052830-3B2B-KhesinLiCliffordCodeEquivalenceGenerators",
+  "review_scope": {
+    "boundary_cases": "No inputs gives Clifford states. No outputs and positive input size is excluded by injectivity. The empty graph and identical endpoints admit the reflexive path.",
+    "correspondence": {
+      "conclusion": "A finite sequence of local complementations, output or input permutations, binary input row additions, input edge deletions or their inverses, and free-output Clifford operations reaches one diagram from the other.",
+      "correspondence": "The sign kernel is the ZX tensor semantics of the frozen graph form. Orthogonal equal-length columns turn the injective encoder into an isometry after rescaling. The equality of ranges gives a unitary input change, and the six Lean constructors generate the reversible sequence.",
+      "definitions": "Graph-like zero-phase Z spiders have one vertex per boundary wire and internal Hadamards. Use full-rank encoder matrices and their code subspaces, output permutations and tensor products of single-qubit Cliffords.",
+      "hypotheses": "Fix the input and output counts and any two full-rank graph-like endpoints with no free-output gates. Assume their Clifford codes are equivalent in Definition 6.2.",
+      "reviewer": "site-review-VeaFD-sxJpPdwhGlb8fhvNFka-QyDdA-Yk9zBQuobFU",
+      "scope": "This is the completeness direction of Section 6 for phase-stripped graph-like endpoints with their shared numbers of input and output wires. The written soundness argument is credited to the authors. Connected classes and bipartite endpoints are used in later, separate statements.",
+      "source_statement": "Andrey Boris Khesin and Alexander M. Li, arXiv:2406.12083v1, Section 6, Conjecture 6.3 and Definitions 6.1–6.2, pp. 17–18, completeness direction."
+    },
+    "dependencies": "Section 2 of the paper fixes the tensor, rank, and local complementation conventions. Reference [9] gives the graph-state local-Clifford implementation. Lean 4.35.0 and Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679 elaborate the frozen target.",
+    "domains": "Natural k,n with labelled vertices in Fin k ⊕ Fin n, bit strings indexed by Fin, complex encoder matrices, and binary row operations.",
+    "nonvacuity": "For one input and two outputs, diagrams containing an edge to either one of the outputs are distinct full-rank representatives related by swapping outputs.",
+    "preparer": "site-publication-30927600602101ac5006ccb901f122b65bbd21eb",
+    "reviewer": "site-review-VeaFD-sxJpPdwhGlb8fhvNFka-QyDdA-Yk9zBQuobFU",
+    "source_sha256": "2ffda896333309e4628cd0f22e340b0e5abcd8b8a1196f87001c77a4b412f73b",
+    "target_digest": "620dd9ec89ff01696c4839d065df8b17335265aa1894d864274d641cffb13716"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Andrey Boris Khesin",
+      "Alexander M. Li"
+    ],
+    "locator": "arXiv:2406.12083v1, §6, p. 17, Conjecture 6.3, completeness direction. Definitions 6.1–6.2 are on the same page. Page 18 discusses soundness.",
+    "path": "README.md",
+    "prior_credit": "Khesin and Li stated both implications in Conjecture 6.3. On p. 18 they explain why each move preserves equivalence and why the moves are reversible, giving the soundness implication. The completeness implication asks whether every equivalent pair is connected by the six moves.",
+    "revision": "30927600602101ac5006ccb901f122b65bbd21eb",
+    "sha256": "2ffda896333309e4628cd0f22e340b0e5abcd8b8a1196f87001c77a4b412f73b"
+  },
+  "source_digest": "2ffda896333309e4628cd0f22e340b0e5abcd8b8a1196f87001c77a4b412f73b",
+  "sources": {
+    "README.md": {
+      "sha256": "2ffda896333309e4628cd0f22e340b0e5abcd8b8a1196f87001c77a4b412f73b"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Combinatorics.SimpleGraph.Operations\nimport Mathlib.Basic.Complex.Basic\nimport Mathlib.Analysis.Real.Sqrt\nimport Mathlib.LinearAlgebra.Matrix.ToLin\n\nopen scoped BigOperators\n\nabbrev KhesinLi63.Graph (k n : ℕ) := SimpleGraph (Fin k ⊕ Fin n)\nabbrev KhesinLi63.Bits (n : ℕ) := Fin n → Bool\n\nnoncomputable def KhesinLi63.hadamard : Matrix Bool Bool ℂ :=\n  Matrix.of fun a b => ((Real.sqrt 2 : ℝ) : ℂ)⁻¹ * (if a && b then -1 else 1)\n\ndef KhesinLi63.phase : Matrix Bool Bool ℂ :=\n  Matrix.of fun a b => if a = b then (if a then Complex.I else 1) else 0\n\n/-- A representative of a one-qubit Clifford, generated by H and S up to global phase. -/\ndef KhesinLi63.IsLocalClifford (U : Matrix Bool Bool ℂ) : Prop :=\n  U ∈ Submonoid.closure {KhesinLi63.hadamard, KhesinLi63.phase}\n\n/-- Graph-like ZX diagrams with one vertex per wire, and optional free-output gates. -/\nstructure KhesinLi63.Diagram (k n : ℕ) where\n  graph : KhesinLi63.Graph k n\n  outputGate : Fin n → Matrix Bool Bool ℂ\n  outputGateClifford : ∀ o, KhesinLi63.IsLocalClifford (outputGate o)\n\ndef KhesinLi63.bare {k n : ℕ} (G : KhesinLi63.Graph k n) : KhesinLi63.Diagram k n where\n  graph := G\n  outputGate := fun _ => 1\n  outputGateClifford := fun _ => Submonoid.one_mem _\n\n/-- The unadorned encoder matrix up to a nonzero normalization scalar.\nA zero-phase Z spider identifies its boundary and incident bits. Each internal\nHadamard edge contributes a sign, with each unordered edge counted once. -/\nnoncomputable def KhesinLi63.encoder {k n : ℕ} (G : KhesinLi63.Graph k n) :\n    Matrix (KhesinLi63.Bits n) (KhesinLi63.Bits k) ℂ := by\n  classical\n  exact Matrix.of fun y x =>\n    let bit : Fin k ⊕ Fin n → Bool := Sum.elim x y\n    let index : Fin k ⊕ Fin n → ℕ := Sum.elim Fin.val (fun j => k + j.val)\n    ∏ a, ∏ b, if index a < index b ∧ G.Adj a b ∧ (bit a && bit b) = true then -1 else 1\n\ndef KhesinLi63.FullRank {k n : ℕ} (G : KhesinLi63.Graph k n) : Prop :=\n  Function.Injective (Matrix.toLin' (KhesinLi63.encoder G))\n\n/-- Entries of the tensor product of the single-qubit output gates. -/\ndef KhesinLi63.tensorOutputs {n : ℕ} (U : Fin n → Matrix Bool Bool ℂ) :\n    Matrix (KhesinLi63.Bits n) (KhesinLi63.Bits n) ℂ :=\n  Matrix.of fun y z => ∏ o, U o (y o) (z o)\n\n/-- Definition 6.2 on undecorated graph-like representatives. The output permutation\nand tensor product of local Cliffords act on the code subspace. Changing the input\nunitary leaves the image unchanged. Local complementation is implemented, up to\nglobal phase, by local Clifford gates on the graph-state boundary qubits. -/\ndef KhesinLi63.CodeEquivalent {k n : ℕ} (G H : KhesinLi63.Graph k n) : Prop :=\n  ∃ σ : Equiv.Perm (Fin n), ∃ U : Fin n → Matrix Bool Bool ℂ,\n    (∀ o, KhesinLi63.IsLocalClifford (U o)) ∧\n    LinearMap.range (Matrix.toLin'\n      (KhesinLi63.tensorOutputs U *\n        (KhesinLi63.encoder G).submatrix (fun y => y ∘ σ) id)) =\n      LinearMap.range (Matrix.toLin' (KhesinLi63.encoder H))\n\n/-- Add a distinct input row over the binary field. -/\ndef KhesinLi63.addInputRow {k n : ℕ} (G : KhesinLi63.Graph k n)\n    (i j : Fin k) : KhesinLi63.Graph k n :=\n  SimpleGraph.fromRel fun x y =>\n    match x, y with\n    | Sum.inl a, Sum.inr o =>\n        if a = i then Xor (G.Adj (Sum.inl i) (Sum.inr o)) (G.Adj (Sum.inl j) (Sum.inr o))\n        else G.Adj x y\n    | Sum.inr o, Sum.inl a =>\n        if a = i then Xor (G.Adj (Sum.inl i) (Sum.inr o)) (G.Adj (Sum.inl j) (Sum.inr o))\n        else G.Adj x y\n    | _, _ => G.Adj x y\n\n/-- The six operations in Conjecture 6.3. Boundary Clifford corrections to the\ngraph form of local complementation can be absorbed into the input unitary\nand the free-output operations. -/\ninductive KhesinLi63.Step {k n : ℕ} :\n    KhesinLi63.Diagram k n → KhesinLi63.Diagram k n → Prop\n  | complement (D : KhesinLi63.Diagram k n) (v : Fin k ⊕ Fin n) :\n      KhesinLi63.Step D\n        {D with graph := SimpleGraph.fromRel (fun x y =>\n          Xor (D.graph.Adj x y) (D.graph.Adj v x ∧ D.graph.Adj v y))}\n  | permuteOutputs (D : KhesinLi63.Diagram k n) (σ : Equiv.Perm (Fin n)) :\n      KhesinLi63.Step D\n        { graph := D.graph.map (Equiv.sumCongr (Equiv.refl (Fin k)) σ).toEmbedding\n          outputGate := fun o => D.outputGate (σ.symm o)\n          outputGateClifford := fun o => D.outputGateClifford (σ.symm o) }\n  | permuteInputs (D : KhesinLi63.Diagram k n) (τ : Equiv.Perm (Fin k)) :\n      KhesinLi63.Step D\n        {D with graph := D.graph.map (Equiv.sumCongr τ (Equiv.refl (Fin n))).toEmbedding}\n  | addRow (D : KhesinLi63.Diagram k n) (i j : Fin k) (h : i ≠ j) :\n      KhesinLi63.Step D {D with graph := KhesinLi63.addInputRow D.graph i j}\n  | removeInputEdge (D : KhesinLi63.Diagram k n) (i j : Fin k)\n      (h : D.graph.Adj (Sum.inl i) (Sum.inl j)) :\n      KhesinLi63.Step D {D with graph := D.graph.deleteEdges {s(Sum.inl i, Sum.inl j)}}\n  | localOutputs (D E : KhesinLi63.Diagram k n) (h : D.graph = E.graph) :\n      KhesinLi63.Step D E\n\n/-- Finite sequences of the reversible operations, with full-rank encoders throughout. -/\ndef KhesinLi63.Reachable {k n : ℕ} (G H : KhesinLi63.Graph k n) : Prop :=\n  Relation.EqvGen (fun D E : KhesinLi63.Diagram k n =>\n    KhesinLi63.FullRank D.graph ∧ KhesinLi63.FullRank E.graph ∧ KhesinLi63.Step D E)\n    (KhesinLi63.bare G) (KhesinLi63.bare H)\n\n/-- The direction explained in the source, Section 6, p. 18. -/\ndef KhesinLi63.Soundness : Prop :=\n  ∀ k n : ℕ, ∀ G H : KhesinLi63.Graph k n,\n    KhesinLi63.FullRank G → KhesinLi63.FullRank H →\n      KhesinLi63.Reachable G H → KhesinLi63.CodeEquivalent G H\n\n/-- The completeness direction of Khesin and Li, Conjecture 6.3. -/\ndef wishpool_target_prop : Prop :=\n  ∀ k n : ℕ, ∀ G H : KhesinLi63.Graph k n,\n    KhesinLi63.FullRank G → KhesinLi63.FullRank H →\n      KhesinLi63.CodeEquivalent G H → KhesinLi63.Reachable G H\n",
+    "state": "preparing",
+    "target_digest": "620dd9ec89ff01696c4839d065df8b17335265aa1894d864274d641cffb13716"
+  },
+  "target_id": "proposition"
+}

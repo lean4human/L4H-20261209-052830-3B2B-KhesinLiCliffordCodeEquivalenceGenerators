@@ -24,6 +24,30 @@
           "value": "若完备性成立，用六种操作枚举 Clifford 编码器就能得到定义 6.2 下的完整码等价类。"
         }
       },
+      "review": {
+        "boundary_cases": "No inputs gives Clifford states. No outputs and positive input size is excluded by injectivity. The empty graph and identical endpoints admit the reflexive path.",
+        "correspondence": {
+          "conclusion": "A finite sequence of local complementations, output or input permutations, binary input row additions, input edge deletions or their inverses, and free-output Clifford operations reaches one diagram from the other.",
+          "correspondence": "The sign kernel is the ZX tensor semantics of the frozen graph form. Orthogonal equal-length columns turn the injective encoder into an isometry after rescaling. The equality of ranges gives a unitary input change, and the six Lean constructors generate the reversible sequence.",
+          "definitions": "Graph-like zero-phase Z spiders have one vertex per boundary wire and internal Hadamards. Use full-rank encoder matrices and their code subspaces, output permutations and tensor products of single-qubit Cliffords.",
+          "hypotheses": "Fix the input and output counts and any two full-rank graph-like endpoints with no free-output gates. Assume their Clifford codes are equivalent in Definition 6.2.",
+          "reviewer": "site-review-VeaFD-sxJpPdwhGlb8fhvNFka-QyDdA-Yk9zBQuobFU",
+          "scope": "This is the completeness direction of Section 6 for phase-stripped graph-like endpoints with their shared numbers of input and output wires. The written soundness argument is credited to the authors. Connected classes and bipartite endpoints are used in later, separate statements.",
+          "source_statement": "Andrey Boris Khesin and Alexander M. Li, arXiv:2406.12083v1, Section 6, Conjecture 6.3 and Definitions 6.1–6.2, pp. 17–18, completeness direction."
+        },
+        "dependencies": "Section 2 of the paper fixes the tensor, rank, and local complementation conventions. Reference [9] gives the graph-state local-Clifford implementation. Lean 4.35.0 and Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679 elaborate the frozen target.",
+        "domains": "Natural k,n with labelled vertices in Fin k ⊕ Fin n, bit strings indexed by Fin, complex encoder matrices, and binary row operations.",
+        "evidence": {
+          "audit_sha256": "ed1d817bc5aebf7e60888b00954a0eb4a016b75dc26f4c5a6a9941ea450e9b60",
+          "owner_pull_request": 1,
+          "proposal_sha256": "a06fc3d7ab997ca0ffa184a9b45a66cff0f8b1985de1224cf4307b3224e1685f"
+        },
+        "nonvacuity": "For one input and two outputs, diagrams containing an edge to either one of the outputs are distinct full-rank representatives related by swapping outputs.",
+        "preparer": "site-publication-30927600602101ac5006ccb901f122b65bbd21eb",
+        "reviewer": "site-review-VeaFD-sxJpPdwhGlb8fhvNFka-QyDdA-Yk9zBQuobFU",
+        "source_sha256": "2ffda896333309e4628cd0f22e340b0e5abcd8b8a1196f87001c77a4b412f73b",
+        "target_digest": "620dd9ec89ff01696c4839d065df8b17335265aa1894d864274d641cffb13716"
+      },
       "source": {
         "authors": [
           "Andrey Boris Khesin",
@@ -35,7 +59,7 @@
         "revision": "30927600602101ac5006ccb901f122b65bbd21eb",
         "sha256": "2ffda896333309e4628cd0f22e340b0e5abcd8b8a1196f87001c77a4b412f73b"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "620dd9ec89ff01696c4839d065df8b17335265aa1894d864274d641cffb13716"
     }
   }
