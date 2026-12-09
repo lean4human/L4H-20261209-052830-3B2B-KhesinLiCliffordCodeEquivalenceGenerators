@@ -9,5 +9,34 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-052830-3B2B-KhesinLiCliffordCodeEquivalenceGenerators",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $k,n$ be nonnegative integers. Consider two full-rank Clifford encoder ZX diagrams, each with $k$ of labelled input vertices and $n$ of labelled output vertices, with no local gates on the free output edges at the endpoints.\n\nSuppose the two codes are equivalent in the sense of Definition 6.2. Is there a finite sequence of the following operations taking one diagram to the other?\n\n1. Locally complement at any vertex, toggling the edges between distinct neighbors of that vertex.\n2. Permute the output vertices.\n3. Permute the input vertices.\n4. Add one input row to a distinct input row of the input–output adjacency matrix over $\\mathbb F_2$.\n5. Remove an edge between two input vertices, or insert it by the reverse operation.\n6. Apply single-qubit Clifford gates to the free output edges.",
+          "title": "Khesin–Li Conjecture 6.3 on completeness of the six ZX operations for Clifford codes",
+          "value": "Completeness would justify using the six operations to enumerate the full equivalence classes of Clifford encoders under the code equivalence of Definition 6.2."
+        },
+        "zh": {
+          "statement": "设 $k,n$ 为非负整数。考虑两个满秩 Clifford 编码器的 ZX 图，二者均有 $k$ 个带标号的输入顶点和 $n$ 个带标号的输出顶点，且两个端点的自由输出边均没有局部门。\n\n若这两个码按定义 6.2 等价，是否可以仅用下列操作，经过有限步将其中一个图变为另一个图？\n\n1. 在任一顶点做局部补，即翻转该顶点的不同邻居之间的边。\n2. 置换输出顶点。\n3. 置换输入顶点。\n4. 在 $\\mathbb F_2$ 上，把输入–输出邻接矩阵的一行加到另一不同行。\n5. 删除两个输入顶点之间的一条边，或逆向插入该边。\n6. 在自由输出边施加单量子比特 Clifford 门。",
+          "title": "Khesin–Li 关于 Clifford 码六种 ZX 操作完备性的猜想 6.3",
+          "value": "若完备性成立，用六种操作枚举 Clifford 编码器就能得到定义 6.2 下的完整码等价类。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Andrey Boris Khesin",
+          "Alexander M. Li"
+        ],
+        "locator": "arXiv:2406.12083v1, §6, p. 17, Conjecture 6.3, completeness direction. Definitions 6.1–6.2 are on the same page. Page 18 discusses soundness.",
+        "path": "README.md",
+        "prior_credit": "Khesin and Li stated both implications in Conjecture 6.3. On p. 18 they explain why each move preserves equivalence and why the moves are reversible, giving the soundness implication. The completeness implication asks whether every equivalent pair is connected by the six moves.",
+        "revision": "30927600602101ac5006ccb901f122b65bbd21eb",
+        "sha256": "2ffda896333309e4628cd0f22e340b0e5abcd8b8a1196f87001c77a4b412f73b"
+      },
+      "state": "preparing",
+      "target_digest": "620dd9ec89ff01696c4839d065df8b17335265aa1894d864274d641cffb13716"
+    }
+  }
 }
